@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quant's Bookshelf — Curated Quantitative Finance Reading List</title>
+    <meta name="description" content="A curated, filterable reading list of quantitative finance, math, statistics, ML, and programming books, by Martin Tonikyan, PhD. Track your reading, rate and review books, and set a yearly goal.">
+    <link rel="canonical" href="https://martintg1.github.io/quants-bookshelf/">
+
+    <!-- Open Graph / LinkedIn -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://martintg1.github.io/quants-bookshelf/">
+    <meta property="og:title" content="Quant's Bookshelf — Curated Quantitative Finance Reading List">
+    <meta property="og:description" content="A curated, filterable reading list of quantitative finance, math, statistics, ML, and programming books.">
+    <meta property="og:image" content="https://martintg1.github.io/quants-bookshelf/preview.png">
+    <meta property="og:image:alt" content="Quant's Bookshelf — a curated quant finance reading list">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Quant's Bookshelf — Curated Quantitative Finance Reading List">
+    <meta name="twitter:description" content="A curated, filterable reading list of quantitative finance, math, statistics, ML, and programming books.">
+    <meta name="twitter:image" content="https://martintg1.github.io/quants-bookshelf/preview.png">
+
+    <!-- Favicon: open-book emoji as inline SVG -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Hide scrollbar for the tag checkbox dropdown */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Book card cover: consistent aspect box so the grid stays tidy regardless of cover size */
+        .cover-box {
+            position: relative;
+            aspect-ratio: 2 / 3;
+            background: #374151; /* gray-700 */
+        }
+        .cover-box .cover-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .cover-box.has-cover .cover-img { opacity: 1; }
+        .cover-box.has-cover .fallback-cover { visibility: hidden; }
+        /* Title card shown while a cover loads, or if none is found */
+        .fallback-cover {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.9rem;
+            text-align: center;
+            background: linear-gradient(160deg, #334155 0%, #1E293B 100%);
+            border-left: 6px solid #1E3A8A;
+        }
+        .fc-title {
+            color: #E5E7EB;
+            font-weight: 600;
+            font-size: 0.8rem;
+            line-height: 1.25;
+            display: -webkit-box;
+            -webkit-line-clamp: 6;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .fc-author { color: #9CA3AF; font-size: 0.68rem; }
+        .book-card {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.6);
+            background-color: #374151; /* gray-700 */
+        }
+        .book-card:focus-visible {
+            outline: 2px solid #3B82F6; /* blue-500 */
+            outline-offset: 2px;
+        }
+
+        /* My Shelf modal */
+        #modal::backdrop { background: rgba(3, 7, 18, 0.75); }
+        #modal[open] { animation: qb-pop 0.12s ease-out; }
+        @keyframes qb-pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+        .star-btn { font-size: 1.6rem; line-height: 1; color: #4B5563; transition: color 0.1s ease; }
+        .star-btn.on { color: #FBBF24; }
+        .star-btn:focus-visible { outline: 2px solid #3B82F6; outline-offset: 2px; border-radius: 4px; }
+        input[type=range] { accent-color: #8B5CF6; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-300">
+
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-white">Quant's Bookshelf</h1>
+            <p class="text-md text-gray-400 mt-1">by <a href="https://www.linkedin.com/in/martintonikyan/" target="_blank" rel="noopener" class="text-blue-400 hover:underline">Martin Tonikyan, PhD</a></p>
+            <p class="text-sm text-gray-500 mt-3 max-w-2xl mx-auto">A curated reading list for quantitative finance — spanning finance, mathematics, statistics &amp; ML, programming, and career. Search, filter by tag, and sort. Tap any book to view it, or add it to your shelf to track progress, rate it, and log a review.</p>
+        </header>
+
+        <!-- My Reading: personal tracker (stored only in this browser) -->
+        <section id="myReading" aria-labelledby="myReadingTitle" class="mb-6 bg-gray-800/60 border border-gray-700 rounded-xl p-4">
+            <div class="flex flex-col lg:flex-row lg:items-start gap-5">
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <h2 id="myReadingTitle" class="text-sm font-semibold text-white uppercase tracking-wide">My Reading</h2>
+                        <span class="text-[11px] text-gray-500">Saved privately in this browser</span>
+                    </div>
+                    <div id="statTiles" class="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-3"></div>
+                    <p id="shelfHint" class="hidden text-xs text-gray-500 mt-3">Use <span class="text-gray-300">+ Add to my shelf</span> on any book to start tracking what you want to read, what you're reading, and what you've finished.</p>
+                </div>
+                <div class="lg:w-72 shrink-0">
+                    <div class="flex justify-between items-baseline text-xs text-gray-400 mb-1.5">
+                        <span id="goalLabel"></span>
+                        <button id="setGoalBtn" type="button" class="text-blue-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">Set goal</button>
+                    </div>
+                    <div class="h-2 bg-gray-700 rounded-full overflow-hidden" role="progressbar" aria-labelledby="goalLabel" id="goalTrack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="goalBar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
+                    </div>
+                    <p id="goalPace" class="text-[11px] text-gray-500 mt-1"></p>
+                    <div class="flex flex-wrap items-center gap-2 mt-3 text-xs">
+                        <button id="activityBtn" type="button" class="px-2.5 py-1 rounded-md bg-gray-700 hover:bg-gray-600 text-gray-200">Recent activity</button>
+                        <span class="text-gray-500 ml-1">Export</span>
+                        <button type="button" data-export="json" class="export-btn px-2 py-1 rounded-md bg-gray-700 hover:bg-gray-600 text-gray-200">JSON</button>
+                        <button type="button" data-export="csv" class="export-btn px-2 py-1 rounded-md bg-gray-700 hover:bg-gray-600 text-gray-200">CSV</button>
+                        <button type="button" data-export="txt" class="export-btn px-2 py-1 rounded-md bg-gray-700 hover:bg-gray-600 text-gray-200">TXT</button>
+                        <button id="importBtn" type="button" class="px-2 py-1 rounded-md text-blue-400 hover:underline">Import</button>
+                        <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="flex flex-col sm:flex-row flex-wrap justify-center items-center mb-6 gap-4">
+            <!-- Search Input -->
+            <input type="text" id="searchInput" placeholder="Search title, author, or your notes..." class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 w-full sm:w-auto sm:flex-1 sm:max-w-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+            <!-- Category Filter -->
+            <select id="categoryFilter" class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all">All Categories</option>
+            </select>
+
+            <!-- Difficulty Filter -->
+            <select id="difficultyFilter" class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all">All Difficulties</option>
+                <option value="Introductory">Introductory</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+
+            <!-- Tag Multi-Select Filter -->
+            <div class="relative w-full sm:w-auto sm:min-w-[12rem]">
+                <button id="tagFilterButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tagFilterDropdown" class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 w-full text-left focus:outline-none focus:ring-2 focus:ring-blue-500 flex justify-between items-center">
+                    <span id="tagFilterButtonText">All Tags</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div id="tagFilterDropdown" role="menu" class="hidden absolute z-10 mt-1 w-full bg-gray-800 border border-gray-700 rounded-lg shadow-lg max-h-60 overflow-y-auto no-scrollbar"></div>
+            </div>
+
+            <!-- My Shelf Filter -->
+            <select id="shelfFilter" aria-label="Filter by my shelf" class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all">All Books</option>
+                <option value="mine">On My Shelf</option>
+                <option value="none">Not on My Shelf</option>
+                <option value="want">Want to Read</option>
+                <option value="next">Up Next</option>
+                <option value="reading">Reading</option>
+                <option value="finished">Finished</option>
+                <option value="dropped">Dropped</option>
+            </select>
+
+            <!-- Sort -->
+            <select id="sortSelect" class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="title-asc">Title (A–Z)</option>
+                <option value="title-desc">Title (Z–A)</option>
+                <option value="author-asc">Author (A–Z)</option>
+                <option value="author-desc">Author (Z–A)</option>
+                <option value="category-asc">Category (A–Z)</option>
+                <option value="difficulty-asc">Difficulty (Easy → Hard)</option>
+                <option value="difficulty-desc">Difficulty (Hard → Easy)</option>
+                <option value="rating-desc">My Rating (High → Low)</option>
+                <option value="updated-desc">Recently Updated</option>
+            </select>
+        </div>
+
+        <div class="flex justify-between items-center mb-4 px-1 text-sm text-gray-400">
+            <span id="resultCount"></span>
+            <button id="clearFilters" class="hidden text-blue-400 hover:underline focus:outline-none">Clear filters</button>
+        </div>
+
+        <div id="book-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
+            <!-- Book cards inserted by JS -->
+        </div>
+
+        <p id="empty-state" class="hidden text-center py-16 text-gray-400">No books found matching your criteria.</p>
+
+        <footer class="mt-10 text-center text-xs text-gray-500 max-w-2xl mx-auto">
+            <p>As an Amazon Associate I earn from qualifying purchases. Book links are Amazon affiliate links; clicking them does not change the price you pay.</p>
+        </footer>
+    </div>
+
+    <!-- Shared dialog for tracking a book, setting a goal, and viewing activity -->
+    <dialog id="modal" class="bg-gray-800 text-gray-200 rounded-xl border border-gray-700 p-0 w-[min(92vw,28rem)] shadow-2xl"></dialog>
+
+    <script>
+        // =================================================================
+        // === Your Amazon Associate Tag is set here =======================
+        // =================================================================
+        const YOUR_AMAZON_ASSOCIATE_TAG = 'martintphd-20';
+
+        const books = [
+            // Finance
+            { title: "Options, Futures, and Other Derivatives", author: "John Hull", tags: ["Derivatives", "Finance - General"], category: "Finance", difficulty: "Intermediate", asin: "013447208X" },
+            { title: "Paul Wilmott Introduces Quantitative Finance", author: "Paul Wilmott", tags: ["Quantitative Trading", "Finance - General"], category: "Finance", difficulty: "Introductory", asin: "0470319585" },
+            { title: "The Concepts and Practice of Mathematical Finance", author: "Mark Joshi", tags: ["Financial Mathematics", "Derivatives"], category: "Finance", difficulty: "Intermediate", asin: "0521514088" },
+            { title: "Advanced Portfolio Management: A Quant's Guide", author: "Giuseppe A. Paleologo", tags: ["Portfolio Management", "Quantitative Trading"], category: "Finance", difficulty: "Advanced", asin: "1119789796" },
+            { title: "Inside the Black Box", author: "Rishi K. Narang", tags: ["Quantitative Trading", "Market Microstructure"], category: "Finance", difficulty: "Intermediate", asin: "1119931894" },
+            { title: "Quantitative Portfolio Management", author: "Michael Isichenko", tags: ["Portfolio Management", "Statistics"], category: "Finance", difficulty: "Advanced", asin: "1119821320" },
+            { title: "Dynamic Hedging: Managing Vanilla and Exotic Options", author: "Nassim Nicholas Taleb", tags: ["Derivatives", "Volatility", "Hedging"], category: "Finance", difficulty: "Advanced", asin: "0471152803" },
+            { title: "Active Portfolio Management", author: "Grinold & Kahn", tags: ["Portfolio Management", "Asset Pricing"], category: "Finance", difficulty: "Advanced", asin: "0070248826" },
+            { title: "Trades, Quotes and Prices: Financial Markets Under the Microscope", author: "Bouchaud, Bonart, Donier, Gould", tags: ["Market Microstructure", "Economics"], category: "Finance", difficulty: "Advanced", asin: "110715605X" },
+            { title: "Interest Rate Modelling (Vols 1-3)", author: "Andersen & Piterbarg", tags: ["Interest Rates", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "0984422102" },
+            { title: "Pricing and Trading Interest Rate Derivatives", author: "J Hamish M Darbyshire", tags: ["Interest Rates", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "0995455546" },
+            { title: "Interest Rate Models - Theory and Practice", author: "Damiano Brigo, Fabrizio Mercurio", tags: ["Interest Rates", "Credit", "Inflation"], category: "Finance", difficulty: "Advanced", asin: "3540221492" },
+            { title: "Efficient Methods For Valuing Interest Rate Derivatives", author: "Antoon Pelsser", tags: ["Interest Rates", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "1852333049" },
+            { title: "Interest-Rate Option Models", author: "Riccardo Rebonato", tags: ["Interest Rates", "Derivatives", "Volatility"], category: "Finance", difficulty: "Advanced", asin: "0471979589" },
+            { title: "Foreign Exchange Option Pricing for Practitioners", author: "Iain J. Clark", tags: ["FX", "Derivatives"], category: "Finance", difficulty: "Intermediate", asin: "0470683686" },
+            { title: "FX Options and Smile Risk", author: "Antonio Castagna", tags: ["FX", "Volatility", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "0470754192" },
+            { title: "FX Options and Structured Products", author: "Uwe Wystup", tags: ["FX", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "1118471067" },
+            { title: "Option Volatility and Pricing", author: "Sheldon Natenberg", tags: ["Volatility", "Derivatives", "Equities"], category: "Finance", difficulty: "Intermediate", asin: "0071818774" },
+            { title: "Stochastic Volatility Modelling", author: "Lorenzo Bergomi", tags: ["Volatility", "Stochastic Processes", "Equities"], category: "Finance", difficulty: "Advanced", asin: "1482244063" },
+            { title: "Security Analysis: Principles and Technique", author: "Graham & Dodd", tags: ["Equities", "Fundamental Trading"], category: "Finance", difficulty: "Intermediate", asin: "0071592539" },
+            { title: "Modelling Single-name and Multi-name Credit Derivatives", author: "Dominic O'Kane", tags: ["Credit", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "0470519282" },
+            { title: "Credit Risk: Modeling, Valuation and Hedging", author: "Bielecki & Rutkowski", tags: ["Credit Risk", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "3540675930" },
+            { title: "Commodity Option Pricing for Practitioners", author: "Iain J. Clark", tags: ["Commodities", "Derivatives"], category: "Finance", difficulty: "Intermediate", asin: "1119944511" },
+            { title: "Commodities and Commodity Derivatives", author: "Hélyette Geman", tags: ["Commodities", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "0470012188" },
+            { title: "Energy and Power Risk Management", author: "Eydeland & Wolyniec", tags: ["Commodities", "Risk Management"], category: "Finance", difficulty: "Advanced", asin: "0471104000" },
+            { title: "The Handbook of Fixed Income Securities", author: "Frank J. Fabozzi", tags: ["Fixed Income", "Bonds"], category: "Finance", difficulty: "Intermediate", asin: "1260473899" },
+            { title: "Bond Markets, Analysis, and Strategies", author: "Frank J. Fabozzi", tags: ["Fixed Income", "Bonds"], category: "Finance", difficulty: "Intermediate", asin: "0133796779" },
+            { title: "Mortgage-Backed Securities", author: "Frank J. Fabozzi", tags: ["Credit", "Fixed Income"], category: "Finance", difficulty: "Advanced", asin: "9781118004692" },
+            { title: "Mortgage Valuation Models", author: "Davidson & Levin", tags: ["Credit", "Fixed Income", "Valuation"], category: "Finance", difficulty: "Advanced", asin: "0199998167" },
+            { title: "The xVA Challenge", author: "Jon Gregory", tags: ["Credit Risk", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "1119508975" },
+            { title: "Modelling, Pricing, and Hedging Counterparty Credit Exposure", author: "Cesari et al.", tags: ["Credit Risk", "Derivatives"], category: "Finance", difficulty: "Advanced", asin: "3642044530" },
+
+            // Mathematics
+            { title: "Introduction to Linear Algebra", author: "Gilbert Strang", tags: ["Linear Algebra"], category: "Mathematics", difficulty: "Introductory", asin: "0980232775" },
+            { title: "Linear Algebra Done Right", author: "Sheldon Axler", tags: ["Linear Algebra"], category: "Mathematics", difficulty: "Introductory", asin: "3319110799" },
+            { title: "A Course in Probability Theory", author: "Kai Lai Chung", tags: ["Probability", "Measure Theory"], category: "Mathematics", difficulty: "Advanced", asin: "0121741516" },
+            { title: "Probability with Martingales", author: "David Williams", tags: ["Probability", "Stochastic Processes"], category: "Mathematics", difficulty: "Advanced", asin: "0521406056" },
+            { title: "An Introduction to Probability Theory and Its Applications", author: "William Feller", tags: ["Probability"], category: "Mathematics", difficulty: "Advanced", asin: "0471257087" },
+            { title: "Probability and Random Processes", author: "Grimmett & Stirzaker", tags: ["Probability", "Stochastic Processes"], category: "Mathematics", difficulty: "Advanced", asin: "0198572220" },
+            { title: "Probability Theory: A Comprehensive Course", author: "Achim Klenke", tags: ["Probability", "Measure Theory"], category: "Mathematics", difficulty: "Advanced", asin: "3030564010" },
+            { title: "Probability and Measure", author: "Patrick Billingsley", tags: ["Probability", "Measure Theory"], category: "Mathematics", difficulty: "Advanced", asin: "1118122372" },
+            { title: "Probability Essentials", author: "Jean Jacod, Philip Protter", tags: ["Probability"], category: "Mathematics", difficulty: "Intermediate", asin: "3540438718" },
+            { title: "Stochastic Calculus for Finance II: Continuous-Time Models", author: "Steven E. Shreve", tags: ["Stochastic Processes", "Financial Mathematics"], category: "Mathematics", difficulty: "Advanced", asin: "0387401016" },
+            { title: "Stochastic Calculus for Finance I: The Binomial Asset Pricing Model", author: "Steven E. Shreve", tags: ["Stochastic Processes", "Financial Mathematics"], category: "Mathematics", difficulty: "Intermediate", asin: "0387249680" },
+            { title: "Arbitrage Theory in Continuous Time", author: "Tomas Björk", tags: ["Stochastic Processes", "Asset Pricing"], category: "Mathematics", difficulty: "Advanced", asin: "019957474X" },
+            { title: "Introduction To Stochastic Calculus With Applications", author: "Fima C. Klebaner", tags: ["Stochastic Processes"], category: "Mathematics", difficulty: "Intermediate", asin: "1848168322" },
+            { title: "Brownian Motion and Stochastic Calculus", author: "Karatzas & Shreve", tags: ["Stochastic Processes"], category: "Mathematics", difficulty: "Advanced", asin: "0387976558" },
+            { title: "Martingale Methods in Financial Modelling", author: "Musiela & Rutkowski", tags: ["Stochastic Processes", "Financial Mathematics"], category: "Mathematics", difficulty: "Advanced", asin: "3540209662" },
+            { title: "Convex Optimization", author: "Boyd & Vandenberghe", tags: ["Optimization"], category: "Mathematics", difficulty: "Advanced", asin: "0521833787" },
+            { title: "Principles of Mathematical Analysis", author: "Walter Rudin", tags: ["Real Analysis"], category: "Mathematics", difficulty: "Advanced", asin: "007054235X" },
+            { title: "Understanding Analysis", author: "Stephen Abbott", tags: ["Real Analysis"], category: "Mathematics", difficulty: "Introductory", asin: "1493927116" },
+            { title: "Financial Calculus: An Introduction to Derivative Pricing", author: "Baxter & Rennie", tags: ["Financial Mathematics"], category: "Mathematics", difficulty: "Intermediate", asin: "0521552893" },
+            { title: "Introduction to the Mathematics of Finance", author: "R. J. Williams", tags: ["Financial Mathematics"], category: "Mathematics", difficulty: "Introductory", asin: "0821839039" },
+
+            // Statistics and Machine Learning
+            { title: "Statistical Inference", author: "Casella & Berger", tags: ["Statistics", "Probability"], category: "Statistics and Machine Learning", difficulty: "Intermediate", asin: "0534243126" },
+            { title: "Introduction to Probability", author: "Tsitsiklis & Bertsekas", tags: ["Probability", "Statistics"], category: "Statistics and Machine Learning", difficulty: "Introductory", asin: "188652940X" },
+            { title: "Introduction to Probability", author: "Blitzstein & Hwang", tags: ["Probability", "Statistics"], category: "Statistics and Machine Learning", difficulty: "Introductory", asin: "1138369918" },
+            { title: "The Elements of Statistical Learning", author: "Hastie, Tibshirani & Friedman", tags: ["Machine Learning", "Statistics"], category: "Statistics and Machine Learning", difficulty: "Advanced", asin: "0387848576" },
+            { title: "Advances in Financial Machine Learning", author: "Marcos López de Prado", tags: ["Machine Learning", "Portfolio Management"], category: "Statistics and Machine Learning", difficulty: "Advanced", asin: "1119482089" },
+            { title: "Mathematics for Machine Learning", author: "Deisenroth, Faisal, Ong", tags: ["Machine Learning", "Linear Algebra", "Optimization"], category: "Statistics and Machine Learning", difficulty: "Intermediate", asin: "110845514X" },
+            { title: "Speech and Language Processing", author: "Jurafsky & Martin", tags: ["Machine Learning", "NLP"], category: "Statistics and Machine Learning", difficulty: "Advanced", asin: "0131873210" },
+            { title: "Machine Learning in Finance: From Theory to Practice", author: "Dixon, Halperin, Bilokon", tags: ["Machine Learning", "Quantitative Trading"], category: "Statistics and Machine Learning", difficulty: "Advanced", asin: "3030410676" },
+            { title: "Foundations of Reinforcement Learning with Applications in Finance", author: "Rao & Jelvis", tags: ["Reinforcement Learning", "Machine Learning"], category: "Statistics and Machine Learning", difficulty: "Advanced", asin: "1032124121" },
+            { title: "Statistics and Data Analysis for Financial Engineering", author: "Ruppert & Matteson", tags: ["Statistics", "Data Analysis", "R"], category: "Statistics and Machine Learning", difficulty: "Intermediate", asin: "1493926136" },
+            { title: "Market Models: A Guide to Financial Data Analysis", author: "Carol Alexander", tags: ["Statistics", "Data Analysis"], category: "Statistics and Machine Learning", difficulty: "Intermediate", asin: "0471899755" },
+
+            // Programming
+            { title: "Monte Carlo Methods in Financial Engineering", author: "Paul Glasserman", tags: ["Simulations", "Financial Mathematics"], category: "Programming", difficulty: "Advanced", asin: "0387004513" },
+            { title: "C++ Design Patterns and Derivatives Pricing", author: "Mark S. Joshi", tags: ["C++", "Derivatives", "Quant Dev"], category: "Programming", difficulty: "Advanced", asin: "0521721628" },
+            { title: "Implementing Derivative Models", author: "Strickland & Clewlow", tags: ["C++", "Derivatives", "Quant Dev"], category: "Programming", difficulty: "Advanced", asin: "0471966517" },
+            { title: "Effective C++", author: "Scott Meyers", tags: ["C++", "Quant Dev"], category: "Programming", difficulty: "Intermediate", asin: "0321334876" },
+            { title: "Effective Modern C++", author: "Scott Meyers", tags: ["C++", "Quant Dev"], category: "Programming", difficulty: "Intermediate", asin: "1491903996" },
+            { title: "The C++ Programming Language", author: "Bjarne Stroustrup", tags: ["C++"], category: "Programming", difficulty: "Intermediate", asin: "0321563840" },
+            { title: "C++ Primer", author: "Lippman, Lajoie, Moo", tags: ["C++"], category: "Programming", difficulty: "Introductory", asin: "0321714113" },
+
+            // Career
+            { title: "Heard on the Street: Quantitative Questions", author: "Timothy Falcon Crack", tags: ["Interview Prep"], category: "Career", difficulty: "Intermediate", asin: "1991155484" },
+            { title: "Quant Job Interview Questions And Answers", author: "Joshi, Denson, Downes", tags: ["Interview Prep"], category: "Career", difficulty: "Intermediate", asin: "0987122827" },
+            { title: "Quantitative Trading Interview Guide", author: "Canary Wharfian", tags: ["Interview Prep"], category: "Career", difficulty: "Intermediate", url: "https://www.canarywharfian.co.uk/guides/quantitative-trading-interview-guide" },
+            { title: "A Random Walk Down Wall Street", author: "Burton G. Malkiel", tags: ["Career", "Finance - General"], category: "Career", difficulty: "Introductory", asin: "0393330338" },
+            { title: "Fooled by Randomness", author: "Nassim Nicholas Taleb", tags: ["Career", "Probability"], category: "Career", difficulty: "Introductory", asin: "0812975219" },
+
+            // Industry - General
+            { title: "My Life as a Quant", author: "Emanuel Derman", tags: ["Biography", "Industry"], category: "Industry - General", difficulty: "Introductory", asin: "0471394203" },
+            { title: "The Man Who Solved the Market", author: "Gregory Zuckerman", tags: ["Biography", "Industry"], category: "Industry - General", difficulty: "Introductory", asin: "073521798X" },
+            { title: "Trading at the Speed of Light", author: "Donald MacKenzie", tags: ["Industry", "Market Microstructure"], category: "Industry - General", difficulty: "Introductory", asin: "0691217785" },
+            { title: "The Quants", author: "Scott Patterson", tags: ["Industry", "History"], category: "Industry - General", difficulty: "Introductory", asin: "0307453375" },
+            { title: "Liar's Poker", author: "Michael Lewis", tags: ["Industry", "Biography"], category: "Industry - General", difficulty: "Introductory", asin: "039333869X" },
+        ];
+
+        // DOM Elements
+        const $ = (id) => document.getElementById(id);
+        const bookGrid = $('book-grid');
+        const emptyState = $('empty-state');
+        const searchInput = $('searchInput');
+        const categoryFilter = $('categoryFilter');
+        const difficultyFilter = $('difficultyFilter');
+        const shelfFilter = $('shelfFilter');
+        const sortSelect = $('sortSelect');
+        const tagFilterButton = $('tagFilterButton');
+        const tagFilterButtonText = $('tagFilterButtonText');
+        const tagFilterDropdown = $('tagFilterDropdown');
+        const resultCount = $('resultCount');
+        const clearFilters = $('clearFilters');
+        const statTiles = $('statTiles');
+        const shelfHint = $('shelfHint');
+        const goalLabel = $('goalLabel');
+        const goalTrack = $('goalTrack');
+        const goalBar = $('goalBar');
+        const goalPace = $('goalPace');
+        const setGoalBtn = $('setGoalBtn');
+        const activityBtn = $('activityBtn');
+        const importBtn = $('importBtn');
+        const importFile = $('importFile');
+        const modal = $('modal');
+
+        // State
+        let selectedTags = [];
+
+        const DIFFICULTY_RANK = { 'Introductory': 0, 'Intermediate': 1, 'Advanced': 2 };
+        const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const keyOf = (book) => book.asin || book.url || book.title;
+        const bookByKey = new Map(books.map(b => [keyOf(b), b]));
+
+        // Sort key for authors: use surname (last token) for single authors;
+        // for multi-author entries ("X & Y", "A, B", "X et al.") sort on the string as-is.
+        const authorSortKey = (author) => {
+            const a = author.toLowerCase().trim();
+            if (/[&,]|et al/.test(a)) return a;
+            const parts = a.split(/\s+/);
+            return parts[parts.length - 1];
+        };
+
+        // Destination link: explicit url override, else Amazon affiliate link.
+        const bookUrl = (book) => book.url
+            ? book.url
+            : `https://www.amazon.com/dp/${book.asin}/?tag=${YOUR_AMAZON_ASSOCIATE_TAG}`;
+
+        // ---- Covers -------------------------------------------------------
+        // Covers come straight from Amazon's image server by ASIN (no API calls, so no rate limits),
+        // falling back to Open Library by ISBN, then to a styled title card.
+        // A book can also set its own `cover: "https://..."` to override both.
+        const isbn13to10 = (s) => {
+            if (!/^978\d{10}$/.test(s)) return null;
+            const body = s.slice(3, 12);
+            let sum = 0;
+            for (let i = 0; i < 9; i++) sum += (10 - i) * Number(body[i]);
+            const check = (11 - (sum % 11)) % 11;
+            return body + (check === 10 ? 'X' : String(check));
+        };
+        const coverSources = (book) => {
+            const urls = [];
+            if (book.cover) urls.push(book.cover);
+            if (book.asin) {
+                const asin10 = book.asin.length === 13 ? isbn13to10(book.asin) : book.asin;
+                if (asin10) urls.push(`https://images-na.ssl-images-amazon.com/images/P/${asin10}.01.L.jpg`);
+                if (/^\d{9}[\dX]$|^\d{13}$/.test(book.asin)) urls.push(`https://covers.openlibrary.org/b/isbn/${book.asin}-L.jpg?default=false`);
+            }
+            return urls;
+        };
+        try { localStorage.removeItem('qb_coverCache'); } catch (e) {}   // retired cache from the old lookup
+
+        // load/error don't bubble, so listen in the capture phase on the grid.
+        // Amazon answers a missing image with a 1x1 GIF rather than an error, so treat that as a miss too.
+        const onCoverEvent = (e) => {
+            const img = e.target;
+            if (!(img instanceof HTMLImageElement) || !img.classList.contains('cover-img')) return;
+            if (e.type === 'load' && img.naturalWidth > 1) {
+                img.closest('.cover-box').classList.add('has-cover');
+                return;
+            }
+            const rest = (img.dataset.fallbacks || '').split(' ').filter(Boolean);
+            if (rest.length) {
+                img.dataset.fallbacks = rest.slice(1).join(' ');
+                img.src = rest[0];
+            } else {
+                img.remove();   // the title card underneath stays visible
+            }
+        };
+
+        const difficultyClasses = (d) => d === 'Advanced'
+            ? 'bg-red-500/25 text-red-200'
+            : d === 'Intermediate'
+                ? 'bg-amber-500/25 text-amber-200'
+                : 'bg-green-500/25 text-green-200';
+
+        // =================================================================
+        // === My Shelf: personal reading tracker ==========================
+        // Add / track / review / rate / prioritize / archive books, a yearly
+        // goal, reading streak, stats, activity history, and export/import.
+        // Everything lives in localStorage — nothing leaves the browser.
+        // =================================================================
+        const SHELF_STORAGE_KEY = 'qb_shelf_v1';
+        const MAX_LOG = 500;
+        const MAX_REVIEW = 2000;
+        const STATUSES = {
+            want:     { label: 'Want to read', short: 'Want to read', badge: 'bg-sky-600 text-white',     action: 'Added' },
+            reading:  { label: 'Reading',      short: 'Reading',      badge: 'bg-violet-600 text-white',  action: 'Started' },
+            finished: { label: 'Finished',     short: 'Finished',     badge: 'bg-emerald-600 text-white', action: 'Finished' },
+            dropped:  { label: 'Dropped',      short: 'Dropped',      badge: 'bg-gray-600 text-gray-100', action: 'Dropped' },
+        };
+        // Activity that counts toward the daily reading streak.
+        const READING_ACTIONS = new Set(['Started', 'Progress', 'Finished']);
+
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        const currentYear = () => new Date().getFullYear();
+        const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+        const clampInt = (v, lo, hi, dflt) => {
+            const n = Math.round(Number(v));
+            return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+        };
+        const starsText = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+        // Normalise one stored/imported entry; returns null if unusable.
+        const cleanEntry = (raw) => {
+            if (!raw || typeof raw !== 'object' || !Object.hasOwn(STATUSES, raw.status)) return null;
+            return {
+                status: raw.status,
+                priority: raw.status === 'want' && !!raw.priority,
+                progress: clampInt(raw.progress, 0, 100, 0),
+                rating: clampInt(raw.rating, 0, 5, 0),
+                review: typeof raw.review === 'string' ? raw.review.slice(0, MAX_REVIEW) : '',
+                startedAt: isDay(raw.startedAt) ? raw.startedAt : null,
+                finishedAt: isDay(raw.finishedAt) ? raw.finishedAt : null,
+                updatedAt: typeof raw.updatedAt === 'string' && !isNaN(Date.parse(raw.updatedAt)) ? raw.updatedAt : new Date().toISOString(),
+            };
+        };
+
+        const emptyShelf = () => ({ version: 1, goal: null, entries: {}, log: [] });
+        const cleanShelf = (raw) => {
+            const s = emptyShelf();
+            if (!raw || typeof raw !== 'object') return s;
+            const entries = raw.entries && typeof raw.entries === 'object' ? raw.entries : {};
+            for (const [key, val] of Object.entries(entries)) {
+                if (!bookByKey.has(key)) continue;   // ignore books no longer on the list
+                const e = cleanEntry(val);
+                if (e) s.entries[key] = e;
+            }
+            if (raw.goal && Number.isInteger(raw.goal.year)) {
+                s.goal = { year: raw.goal.year, target: clampInt(raw.goal.target, 1, 999, 12) };
+            }
+            if (Array.isArray(raw.log)) {
+                s.log = raw.log
+                    .filter(l => l && typeof l.ts === 'string' && !isNaN(Date.parse(l.ts)) && typeof l.action === 'string')
+                    .slice(-MAX_LOG)
+                    .map(l => ({
+                        ts: l.ts,
+                        action: l.action.slice(0, 40),
+                        key: typeof l.key === 'string' ? l.key : null,
+                        detail: typeof l.detail === 'string' ? l.detail.slice(0, 200) : '',
+                    }));
+            }
+            return s;
+        };
+
+        let shelf = emptyShelf();
+        try { shelf = cleanShelf(JSON.parse(localStorage.getItem(SHELF_STORAGE_KEY) || 'null')); } catch (e) { shelf = emptyShelf(); }
+        const saveShelf = () => { try { localStorage.setItem(SHELF_STORAGE_KEY, JSON.stringify(shelf)); } catch (e) {} };
+        const entryOf = (key) => (Object.hasOwn(shelf.entries, key) ? shelf.entries[key] : null);
+
+        const logActivity = (action, key = null, detail = '') => {
+            shelf.log.push({ ts: new Date().toISOString(), action, key, detail });
+            if (shelf.log.length > MAX_LOG) shelf.log = shelf.log.slice(-MAX_LOG);
+        };
+
+        // Create or update a book's entry, logging what changed.
+        const setEntry = (key, patch) => {
+            const prev = entryOf(key);
+            const today = dayStr();
+            const e = cleanEntry({ ...(prev || {}), ...patch, updatedAt: new Date().toISOString() });
+            if (!e) return;
+            if (e.status === 'reading' && !e.startedAt) e.startedAt = today;
+            if (e.status === 'finished') {
+                e.progress = 100;
+                if (!e.finishedAt) e.finishedAt = today;
+            } else {
+                e.finishedAt = null;
+            }
+
+            if (!prev || prev.status !== e.status) {
+                logActivity(STATUSES[e.status].action, key, prev ? `was ${STATUSES[prev.status].label.toLowerCase()}` : '');
+            } else if (e.status === 'reading' && prev.progress !== e.progress) {
+                logActivity('Progress', key, `${prev.progress}% → ${e.progress}%`);
+            }
+            if (e.priority && !prev?.priority) logActivity('Up next', key);
+            if (e.rating && e.rating !== (prev?.rating || 0)) logActivity('Rated', key, starsText(e.rating));
+            if (e.review && e.review !== (prev?.review || '')) logActivity('Reviewed', key);
+
+            shelf.entries[key] = e;
+            saveShelf();
+            filterAndSortAndRender();
+        };
+
+        const removeEntry = (key) => {
+            if (!entryOf(key)) return;
+            delete shelf.entries[key];
+            logActivity('Removed', key);
+            saveShelf();
+            filterAndSortAndRender();
+        };
+
+        // Consecutive days (ending today, or yesterday if nothing logged yet today) with reading activity.
+        const readingStreak = () => {
+            const days = new Set(shelf.log.filter(l => READING_ACTIONS.has(l.action)).map(l => dayStr(new Date(l.ts))));
+            const d = new Date();
+            if (!days.has(dayStr(d))) d.setDate(d.getDate() - 1);
+            let n = 0;
+            while (days.has(dayStr(d))) { n++; d.setDate(d.getDate() - 1); }
+            return n;
+        };
+
+        const renderStats = () => {
+            const list = Object.values(shelf.entries);
+            const count = (s) => list.filter(e => e.status === s).length;
+            const year = currentYear();
+            const finishedThisYear = list.filter(e => e.status === 'finished' && e.finishedAt?.startsWith(`${year}-`)).length;
+            const rated = list.filter(e => e.rating > 0);
+            const avg = rated.length ? (rated.reduce((a, e) => a + e.rating, 0) / rated.length).toFixed(1) : null;
+            const streak = readingStreak();
+
+            const tiles = [
+                { label: 'Want to read', value: count('want'), shelf: 'want' },
+                { label: 'Up next', value: list.filter(e => e.status === 'want' && e.priority).length, shelf: 'next' },
+                { label: 'Reading', value: count('reading'), shelf: 'reading' },
+                { label: 'Finished', value: count('finished'), shelf: 'finished' },
+                { label: 'Avg rating', value: avg ? `${avg}<span class="text-amber-300">★</span>` : '–' },
+                { label: 'Day streak', value: streak ? `${streak}<span class="text-orange-300 text-base">🔥</span>` : '0' },
+            ];
+            statTiles.innerHTML = tiles.map(t => {
+                const inner = `<span class="block text-xl font-semibold text-white leading-tight">${t.value}</span><span class="block text-[11px] text-gray-400 mt-0.5">${t.label}</span>`;
+                if (!t.shelf) return `<div class="bg-gray-900/60 rounded-lg px-3 py-2">${inner}</div>`;
+                const active = shelfFilter.value === t.shelf;
+                return `<button type="button" data-shelf="${t.shelf}" aria-pressed="${active}" title="Show ${t.label.toLowerCase()}"
+                            class="stat-tile text-left bg-gray-900/60 rounded-lg px-3 py-2 hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${active ? 'ring-2 ring-blue-500' : ''}">${inner}</button>`;
+            }).join('');
+            shelfHint.classList.toggle('hidden', list.length > 0);
+
+            const goal = shelf.goal && shelf.goal.year === year ? shelf.goal.target : null;
+            if (goal) {
+                const pct = Math.min(100, Math.round((finishedThisYear / goal) * 100));
+                const start = new Date(year, 0, 1), end = new Date(year + 1, 0, 1);
+                const gap = finishedThisYear - goal * ((Date.now() - start) / (end - start));
+                const n = Math.floor(Math.abs(gap));
+                goalLabel.textContent = `${finishedThisYear} / ${goal} books in ${year}`;
+                goalBar.style.width = `${pct}%`;
+                goalTrack.setAttribute('aria-valuenow', String(pct));
+                goalPace.textContent = finishedThisYear >= goal ? 'Goal reached — nice work 🎉'
+                    : gap >= 1 ? `${n} book${n === 1 ? '' : 's'} ahead of pace`
+                    : gap <= -1 ? `${n} book${n === 1 ? '' : 's'} behind pace`
+                    : 'On pace';
+                setGoalBtn.textContent = 'Edit goal';
+            } else {
+                goalLabel.textContent = `${finishedThisYear} finished in ${year}`;
+                goalBar.style.width = '0%';
+                goalTrack.setAttribute('aria-valuenow', '0');
+                goalPace.textContent = `Set a ${year} reading goal to track your pace.`;
+                setGoalBtn.textContent = 'Set goal';
+            }
+        };
+
+        // ---- Dialogs --------------------------------------------------------
+        const btnGhost = 'px-3 py-1.5 rounded-md text-sm text-gray-300 hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+        const btnPrimary = 'px-3 py-1.5 rounded-md text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300';
+
+        const openModal = (html, onReady) => {
+            modal.innerHTML = html;
+            modal.showModal();
+            if (onReady) onReady();
+        };
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });  // backdrop click
+        modal.addEventListener('close', () => { modal.innerHTML = ''; });
+
+        const openTrackModal = (key) => {
+            const book = bookByKey.get(key);
+            if (!book) return;
+            const prev = entryOf(key);
+            const st = {
+                status: prev?.status || 'want',
+                priority: !!prev?.priority,
+                progress: prev?.progress ?? 0,
+                rating: prev?.rating ?? 0,
+                review: prev?.review || '',
+                finishedAt: prev?.finishedAt || dayStr(),
+            };
+
+            openModal(`
+                <form id="trackForm" class="p-5 flex flex-col gap-4">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wide text-gray-500">${prev ? 'Update my shelf' : 'Add to my shelf'}</p>
+                        <h3 class="text-lg font-semibold text-white leading-snug mt-0.5">${escapeHtml(book.title)}</h3>
+                        <p class="text-sm text-gray-400">${escapeHtml(book.author)}</p>
+                    </div>
+                    <fieldset>
+                        <legend class="text-xs font-medium text-gray-400 mb-1.5">Status</legend>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                            ${Object.entries(STATUSES).map(([k, s]) => `
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="status" value="${k}" class="peer sr-only" ${st.status === k ? 'checked' : ''}>
+                                    <span class="block text-center text-xs px-2 py-1.5 rounded-md border border-gray-600 text-gray-300 peer-checked:border-blue-500 peer-checked:bg-blue-600/30 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500">${s.label}</span>
+                                </label>`).join('')}
+                        </div>
+                    </fieldset>
+                    <label data-for="want" class="flex items-center gap-2 text-sm text-gray-300">
+                        <input type="checkbox" name="priority" class="h-4 w-4 rounded" ${st.priority ? 'checked' : ''}>
+                        Up next — read this one soon
+                    </label>
+                    <div data-for="reading">
+                        <div class="flex justify-between text-xs text-gray-400 mb-1">
+                            <label for="progressInput">Progress</label><output id="progressOut" for="progressInput">${st.progress}%</output>
+                        </div>
+                        <input type="range" id="progressInput" name="progress" min="0" max="100" step="1" value="${st.progress}" class="w-full">
+                    </div>
+                    <div data-for="finished">
+                        <label for="finishedInput" class="text-xs text-gray-400">Finished on</label>
+                        <input type="date" id="finishedInput" name="finishedAt" value="${st.finishedAt}" max="${dayStr()}"
+                               class="mt-1 block bg-gray-900 border border-gray-700 rounded-md px-2 py-1 text-sm text-gray-200 [color-scheme:dark]">
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 mb-1" id="ratingLabel">Your rating</p>
+                        <div class="flex items-center gap-1" role="group" aria-labelledby="ratingLabel">
+                            ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="star-btn" data-star="${n}" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('')}
+                            <button type="button" id="clearRating" class="ml-2 text-xs text-gray-500 hover:text-gray-300">clear</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="reviewInput" class="text-xs text-gray-400">Review / notes</label>
+                        <textarea id="reviewInput" name="review" rows="3" maxlength="${MAX_REVIEW}"
+                                  placeholder="Key takeaways, who it's for, chapters worth re-reading…"
+                                  class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">${escapeHtml(st.review)}</textarea>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        ${prev ? '<button type="button" id="removeBtn" class="text-xs text-red-300 hover:underline">Remove from shelf</button>' : '<span></span>'}
+                        <div class="flex gap-2">
+                            <button type="button" id="cancelBtn" class="${btnGhost}">Cancel</button>
+                            <button type="submit" class="${btnPrimary}">Save</button>
+                        </div>
+                    </div>
+                </form>`, () => {
+                const form = $('trackForm');
+                const els = form.elements;
+                let rating = st.rating;
+
+                const paintStars = () => form.querySelectorAll('.star-btn').forEach(b => {
+                    const on = Number(b.dataset.star) <= rating;
+                    b.classList.toggle('on', on);
+                    b.setAttribute('aria-pressed', String(Number(b.dataset.star) === rating));
+                });
+                const syncVisibility = () => {
+                    const s = els.status.value;
+                    form.querySelectorAll('[data-for]').forEach(el => el.classList.toggle('hidden', el.dataset.for !== s));
+                };
+
+                form.querySelectorAll('.star-btn').forEach(b => b.addEventListener('click', () => {
+                    const n = Number(b.dataset.star);
+                    rating = rating === n ? 0 : n;   // click the same star again to clear
+                    paintStars();
+                }));
+                $('clearRating').addEventListener('click', () => { rating = 0; paintStars(); });
+                els.progress.addEventListener('input', () => { $('progressOut').textContent = `${els.progress.value}%`; });
+                form.querySelectorAll('input[name="status"]').forEach(r => r.addEventListener('change', syncVisibility));
+                $('cancelBtn').addEventListener('click', () => modal.close());
+                $('removeBtn')?.addEventListener('click', () => { removeEntry(key); modal.close(); });
+
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    setEntry(key, {
+                        status: els.status.value,
+                        priority: els.priority.checked,
+                        progress: Number(els.progress.value),
+                        rating,
+                        review: els.review.value.trim(),
+                        finishedAt: isDay(els.finishedAt.value) ? els.finishedAt.value : null,
+                    });
+                    modal.close();
+                });
+
+                paintStars();
+                syncVisibility();
+            });
+        };
+
+        const openGoalModal = () => {
+            const year = currentYear();
+            const hasGoal = shelf.goal && shelf.goal.year === year;
+            openModal(`
+                <form id="goalForm" class="p-5 flex flex-col gap-4">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wide text-gray-500">Reading plan</p>
+                        <h3 class="text-lg font-semibold text-white mt-0.5">${year} reading goal</h3>
+                    </div>
+                    <label class="text-sm text-gray-300 flex items-center gap-3">
+                        Books to finish this year
+                        <input type="number" name="target" min="1" max="999" required value="${hasGoal ? shelf.goal.target : 12}"
+                               class="w-20 bg-gray-900 border border-gray-700 rounded-md px-2 py-1 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </label>
+                    <p class="text-xs text-gray-500">Books marked Finished with a ${year} date count toward the goal.</p>
+                    <div class="flex items-center justify-between gap-2">
+                        ${hasGoal ? '<button type="button" id="clearGoal" class="text-xs text-red-300 hover:underline">Clear goal</button>' : '<span></span>'}
+                        <div class="flex gap-2">
+                            <button type="button" id="cancelBtn" class="${btnGhost}">Cancel</button>
+                            <button type="submit" class="${btnPrimary}">Save</button>
+                        </div>
+                    </div>
+                </form>`, () => {
+                const form = $('goalForm');
+                $('cancelBtn').addEventListener('click', () => modal.close());
+                $('clearGoal')?.addEventListener('click', () => {
+                    shelf.goal = null;
+                    logActivity('Goal cleared', null, String(year));
+                    saveShelf(); renderStats(); modal.close();
+                });
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const target = clampInt(form.elements.target.value, 1, 999, 12);
+                    shelf.goal = { year, target };
+                    logActivity('Goal set', null, `${target} books in ${year}`);
+                    saveShelf(); renderStats(); modal.close();
+                });
+                form.elements.target.select();
+            });
+        };
+
+        const openActivityModal = () => {
+            const recent = shelf.log.slice(-30).reverse();
+            const fmt = (ts) => new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+            const rows = recent.map(l => {
+                const book = l.key ? bookByKey.get(l.key) : null;
+                return `<li class="py-2 flex gap-3">
+                    <span class="text-[11px] text-gray-500 w-24 shrink-0 pt-0.5">${escapeHtml(fmt(l.ts))}</span>
+                    <span class="text-sm min-w-0">
+                        <span class="font-medium text-white">${escapeHtml(l.action)}</span>
+                        ${book ? `<span class="text-gray-300">· ${escapeHtml(book.title)}</span>` : ''}
+                        ${l.detail ? `<span class="block text-xs text-gray-500">${escapeHtml(l.detail)}</span>` : ''}
+                    </span>
+                </li>`;
+            }).join('');
+            openModal(`
+                <div class="p-5 flex flex-col gap-3">
+                    <div class="flex items-baseline justify-between">
+                        <h3 class="text-lg font-semibold text-white">Recent activity</h3>
+                        <span class="text-xs text-gray-500">${shelf.log.length} logged</span>
+                    </div>
+                    ${recent.length
+                        ? `<ul class="divide-y divide-gray-700 max-h-[60vh] overflow-y-auto pr-1">${rows}</ul>`
+                        : '<p class="text-sm text-gray-400 py-6 text-center">No activity yet — add a book to your shelf to get started.</p>'}
+                    <div class="flex justify-end"><button type="button" id="cancelBtn" class="${btnGhost}">Close</button></div>
+                </div>`, () => { $('cancelBtn').addEventListener('click', () => modal.close()); });
+        };
+
+        // ---- Export / import ----------------------------------------------
+        const download = (filename, mime, text) => {
+            const url = URL.createObjectURL(new Blob([text], { type: mime }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        const shelfRows = () => Object.entries(shelf.entries)
+            .map(([key, e]) => ({ key, book: bookByKey.get(key), e }))
+            .filter(r => r.book)
+            .sort((a, b) => a.book.title.localeCompare(b.book.title));
+
+        const exportShelf = (fmt) => {
+            const rows = shelfRows();
+            const stamp = dayStr();
+            if (fmt === 'json') {
+                const data = {
+                    app: 'quants-bookshelf', version: 1, exportedAt: new Date().toISOString(), goal: shelf.goal,
+                    entries: rows.map(({ key, book, e }) => ({ key, title: book.title, author: book.author, ...e })),
+                    log: shelf.log,
+                };
+                download(`quants-bookshelf-${stamp}.json`, 'application/json', JSON.stringify(data, null, 2));
+            } else if (fmt === 'csv') {
+                const cell = (v) => {
+                    let s = String(v ?? '');
+                    if (/^[=+\-@]/.test(s)) s = `'${s}`;   // keep spreadsheets from treating text as formulas
+                    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+                };
+                const header = ['title', 'author', 'category', 'difficulty', 'status', 'up_next', 'progress_pct', 'rating', 'started', 'finished', 'updated', 'review', 'link'];
+                const lines = rows.map(({ book, e }) => [
+                    book.title, book.author, book.category, book.difficulty, STATUSES[e.status].label,
+                    e.priority ? 'yes' : '', e.progress, e.rating || '', e.startedAt || '', e.finishedAt || '',
+                    e.updatedAt.slice(0, 10), e.review, bookUrl(book),
+                ].map(cell).join(','));
+                download(`quants-bookshelf-${stamp}.csv`, 'text/csv;charset=utf-8', '﻿' + [header.join(','), ...lines].join('\r\n'));
+            } else {
+                const year = currentYear();
+                const out = [`Quant's Bookshelf — my reading (exported ${stamp})`, ''];
+                if (shelf.goal && shelf.goal.year === year) {
+                    const done = rows.filter(r => r.e.status === 'finished' && r.e.finishedAt?.startsWith(`${year}-`)).length;
+                    out.push(`Goal: ${done} / ${shelf.goal.target} books in ${year}`, '');
+                }
+                for (const [status, s] of Object.entries(STATUSES)) {
+                    const group = rows.filter(r => r.e.status === status);
+                    if (!group.length) continue;
+                    out.push(`${s.label.toUpperCase()} (${group.length})`);
+                    group.forEach(({ book, e }) => {
+                        const bits = [`- ${book.title} — ${book.author}`];
+                        if (e.priority) bits.push('[up next]');
+                        if (status === 'reading') bits.push(`[${e.progress}%]`);
+                        if (e.finishedAt) bits.push(`[finished ${e.finishedAt}]`);
+                        if (e.rating) bits.push(starsText(e.rating));
+                        out.push(bits.join(' '));
+                        if (e.review) out.push(...e.review.split(/\r?\n/).map(line => `    ${line}`));
+                    });
+                    out.push('');
+                }
+                if (!rows.length) out.push('(Your shelf is empty.)');
+                download(`quants-bookshelf-${stamp}.txt`, 'text/plain;charset=utf-8', out.join('\n'));
+            }
+        };
+
+        const importShelf = async (file) => {
+            try {
+                const raw = JSON.parse(await file.text());
+                // Exports store entries as an array of { key, ...entry }; localStorage stores an object.
+                if (raw && Array.isArray(raw.entries)) {
+                    raw.entries = Object.fromEntries(raw.entries.filter(x => x && typeof x.key === 'string').map(x => [x.key, x]));
+                }
+                const incoming = cleanShelf(raw);
+                const n = Object.keys(incoming.entries).length;
+                if (!n && !incoming.log.length && !incoming.goal) {
+                    alert('No bookshelf data found in that file.');
+                    return;
+                }
+                if (!confirm(`Import ${n} book${n === 1 ? '' : 's'} from "${file.name}"?\nThis replaces the shelf saved in this browser.`)) return;
+                shelf = incoming;
+                saveShelf();
+                filterAndSortAndRender();
+            } catch (e) {
+                alert('Could not read that file — expected a JSON export from this page.');
+            }
+        };
+
+        // =================================================================
+        // === Rendering ===================================================
+        // =================================================================
+
+        // Render cards immediately, then lazily fill covers from cache/network.
+        const renderBooks = (booksToRender) => {
+            if (booksToRender.length === 0) {
+                bookGrid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            bookGrid.innerHTML = booksToRender.map(book => {
+                const link = bookUrl(book);
+                const key = keyOf(book);
+                const [firstCover, ...moreCovers] = coverSources(book);
+                const title = escapeHtml(book.title);
+                const entry = entryOf(key);
+                const badgeText = entry
+                    ? (entry.status === 'want' && entry.priority ? 'Up next' : STATUSES[entry.status].short) + (entry.status === 'reading' ? ` · ${entry.progress}%` : '')
+                    : '';
+                return `
+                    <div class="book-card group flex flex-col bg-gray-800 rounded-lg overflow-hidden shadow" data-key="${escapeHtml(key)}">
+                        <a href="${link}" target="_blank" rel="noopener sponsored"
+                           class="flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-t-lg" title="${title}">
+                            <div class="cover-box">
+                                <div class="fallback-cover" aria-hidden="true">
+                                    <span class="fc-title">${title}</span>
+                                    <span class="fc-author">${escapeHtml(book.author)}</span>
+                                </div>
+                                ${firstCover ? `<img class="cover-img" src="${escapeHtml(firstCover)}" data-fallbacks="${escapeHtml(moreCovers.join(' '))}" alt="Cover of ${title}" loading="lazy" referrerpolicy="no-referrer">` : ''}
+                                ${entry ? `<span class="status-badge absolute top-1.5 left-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded shadow ${STATUSES[entry.status].badge}">${badgeText}</span>` : ''}
+                                ${entry?.status === 'reading' ? `<div class="absolute bottom-0 inset-x-0 h-1 bg-black/50"><div class="h-full bg-violet-400" style="width:${entry.progress}%"></div></div>` : ''}
+                            </div>
+                            <div class="flex flex-col px-3 pt-3 pb-1.5 gap-1.5">
+                                <h2 class="text-sm font-semibold text-white leading-snug line-clamp-3 group-hover:text-blue-400">${title}</h2>
+                                <p class="text-xs text-gray-400">${escapeHtml(book.author)}</p>
+                                ${entry?.rating ? `<p class="text-xs text-amber-300 tracking-tight" aria-label="My rating: ${entry.rating} of 5">${starsText(entry.rating)}</p>` : ''}
+                            </div>
+                        </a>
+                        <div class="flex flex-col flex-1 px-3 pb-3 gap-1.5">
+                            <div class="flex flex-wrap gap-1">
+                                ${book.tags.slice(0, 2).map(tag => `<button type="button" class="tag-chip text-[10px] px-1.5 py-0.5 rounded-full bg-gray-700 text-gray-300 hover:bg-blue-600 hover:text-white transition-colors" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')}
+                            </div>
+                            <div class="mt-auto pt-1.5 flex items-center justify-between gap-2">
+                                <span class="text-[10px] uppercase tracking-wide text-gray-500 truncate">${escapeHtml(book.category)}</span>
+                                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded ${difficultyClasses(book.difficulty)}">${book.difficulty}</span>
+                            </div>
+                            <button type="button" class="shelf-btn mt-1 w-full text-[11px] font-medium px-2 py-1 rounded-md border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${entry
+                                ? 'border-gray-600 text-gray-200 hover:bg-gray-600'
+                                : 'border-dashed border-gray-600 text-gray-400 hover:border-blue-500 hover:text-blue-300'}"
+                                aria-label="${entry ? 'Update' : 'Add'} ${title} ${entry ? 'on' : 'to'} my shelf">${entry ? (entry.status === 'reading' ? 'Update progress' : 'Edit my shelf') : '+ Add to my shelf'}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // Reflect current filter/sort state in the URL so a filtered view is shareable.
+        const syncUrl = (searchTerm, category, difficulty, tags, shelfView, sort) => {
+            const params = new URLSearchParams();
+            if (searchTerm) params.set('q', searchTerm);
+            if (category !== 'all') params.set('category', category);
+            if (difficulty !== 'all') params.set('difficulty', difficulty);
+            if (tags.length) params.set('tags', tags.join(','));
+            if (shelfView !== 'all') params.set('shelf', shelfView);
+            if (sort !== 'title-asc') params.set('sort', sort);
+            const qs = params.toString();
+            history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+        };
+
+        const shelfMatch = (key, view) => {
+            const e = entryOf(key);
+            switch (view) {
+                case 'all': return true;
+                case 'mine': return !!e;
+                case 'none': return !e;
+                case 'next': return !!e && e.status === 'want' && e.priority;
+                default: return !!e && e.status === view;
+            }
+        };
+
+        const filterAndSortAndRender = () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedCategory = categoryFilter.value;
+            const selectedDifficulty = difficultyFilter.value;
+            const selectedShelf = shelfFilter.value;
+            selectedTags = Array.from(tagFilterDropdown.querySelectorAll('input:checked')).map(cb => cb.value);
+
+            tagFilterButtonText.textContent = selectedTags.length === 0 ? 'All Tags' : `${selectedTags.length} Tag(s) selected`;
+
+            let processedBooks = books.filter(book => {
+                const key = keyOf(book);
+                const titleMatch = book.title.toLowerCase().includes(searchTerm);
+                const authorMatch = book.author.toLowerCase().includes(searchTerm);
+                const noteMatch = !!searchTerm && (entryOf(key)?.review || '').toLowerCase().includes(searchTerm);
+                const categoryMatch = selectedCategory === 'all' || book.category === selectedCategory;
+                const difficultyMatch = selectedDifficulty === 'all' || book.difficulty === selectedDifficulty;
+                const tagMatch = selectedTags.length === 0 || selectedTags.every(tag => book.tags.includes(tag));
+                return (titleMatch || authorMatch || noteMatch) && categoryMatch && difficultyMatch && tagMatch && shelfMatch(key, selectedShelf);
+            });
+
+            const [column, direction] = sortSelect.value.split('-');
+            processedBooks.sort((a, b) => {
+                let valA, valB;
+                if (column === 'difficulty') {
+                    valA = DIFFICULTY_RANK[a.difficulty] ?? 99;
+                    valB = DIFFICULTY_RANK[b.difficulty] ?? 99;
+                } else if (column === 'author') {
+                    valA = authorSortKey(a.author);
+                    valB = authorSortKey(b.author);
+                } else if (column === 'rating') {
+                    valA = entryOf(keyOf(a))?.rating || 0;
+                    valB = entryOf(keyOf(b))?.rating || 0;
+                } else if (column === 'updated') {
+                    valA = entryOf(keyOf(a))?.updatedAt || '';
+                    valB = entryOf(keyOf(b))?.updatedAt || '';
+                } else {
+                    valA = a[column].toLowerCase();
+                    valB = b[column].toLowerCase();
+                }
+                if (valA < valB) return direction === 'asc' ? -1 : 1;
+                if (valA > valB) return direction === 'asc' ? 1 : -1;
+                return a.title.localeCompare(b.title);
+            });
+
+            const isFiltered = searchTerm !== '' || selectedCategory !== 'all' || selectedDifficulty !== 'all' || selectedTags.length > 0 || selectedShelf !== 'all';
+            resultCount.textContent = `Showing ${processedBooks.length} of ${books.length} books`;
+            clearFilters.classList.toggle('hidden', !isFiltered);
+
+            syncUrl(searchTerm, selectedCategory, selectedDifficulty, selectedTags, selectedShelf, sortSelect.value);
+            renderStats();
+            renderBooks(processedBooks);
+        };
+
+        // Populate category dropdown
+        const categories = [...new Set(books.map(book => book.category))].sort();
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category;
+            option.textContent = category;
+            categoryFilter.appendChild(option);
+        });
+
+        // Populate tag checkboxes
+        const allTags = [...new Set(books.flatMap(book => book.tags))].sort();
+        allTags.forEach(tag => {
+            const checkboxContainer = document.createElement('label');
+            checkboxContainer.className = 'flex items-center px-4 py-2 hover:bg-gray-700 cursor-pointer';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.value = tag;
+            checkbox.className = 'form-checkbox h-4 w-4 bg-gray-800 border-gray-600 rounded text-blue-500 focus:ring-blue-500';
+            checkbox.addEventListener('change', filterAndSortAndRender);
+            const label = document.createElement('span');
+            label.className = 'ml-2 text-sm';
+            label.textContent = tag;
+            checkboxContainer.appendChild(checkbox);
+            checkboxContainer.appendChild(label);
+            tagFilterDropdown.appendChild(checkboxContainer);
+        });
+
+        searchInput.addEventListener('input', filterAndSortAndRender);
+        categoryFilter.addEventListener('change', filterAndSortAndRender);
+        difficultyFilter.addEventListener('change', filterAndSortAndRender);
+        shelfFilter.addEventListener('change', filterAndSortAndRender);
+        sortSelect.addEventListener('change', filterAndSortAndRender);
+
+        bookGrid.addEventListener('load', onCoverEvent, true);
+        bookGrid.addEventListener('error', onCoverEvent, true);
+
+        // Card clicks: tag chips toggle that tag's filter; the shelf button opens the tracker.
+        bookGrid.addEventListener('click', (e) => {
+            const chip = e.target.closest('.tag-chip');
+            if (chip) {
+                e.preventDefault();
+                e.stopPropagation();
+                const cb = tagFilterDropdown.querySelector(`input[value="${CSS.escape(chip.dataset.tag)}"]`);
+                if (cb) { cb.checked = !cb.checked; filterAndSortAndRender(); }
+                return;
+            }
+            const shelfBtn = e.target.closest('.shelf-btn');
+            if (shelfBtn) {
+                e.preventDefault();
+                openTrackModal(shelfBtn.closest('.book-card').dataset.key);
+            }
+        });
+
+        // Stat tiles act as quick shelf filters (click again to show all books).
+        statTiles.addEventListener('click', (e) => {
+            const tile = e.target.closest('.stat-tile');
+            if (!tile) return;
+            shelfFilter.value = shelfFilter.value === tile.dataset.shelf ? 'all' : tile.dataset.shelf;
+            filterAndSortAndRender();
+        });
+
+        setGoalBtn.addEventListener('click', openGoalModal);
+        activityBtn.addEventListener('click', openActivityModal);
+        document.querySelectorAll('.export-btn').forEach(b => b.addEventListener('click', () => exportShelf(b.dataset.export)));
+        importBtn.addEventListener('click', () => importFile.click());
+        importFile.addEventListener('change', () => {
+            const file = importFile.files[0];
+            importFile.value = '';
+            if (file) importShelf(file);
+        });
+
+        // Keep tabs in sync if the shelf is edited in another tab.
+        window.addEventListener('storage', (e) => {
+            if (e.key !== SHELF_STORAGE_KEY) return;
+            try { shelf = cleanShelf(JSON.parse(e.newValue || 'null')); } catch (err) { return; }
+            filterAndSortAndRender();
+        });
+
+        clearFilters.addEventListener('click', () => {
+            searchInput.value = '';
+            categoryFilter.value = 'all';
+            difficultyFilter.value = 'all';
+            shelfFilter.value = 'all';
+            tagFilterDropdown.querySelectorAll('input:checked').forEach(cb => { cb.checked = false; });
+            filterAndSortAndRender();
+        });
+
+        const setTagDropdownOpen = (open) => {
+            tagFilterDropdown.classList.toggle('hidden', !open);
+            tagFilterButton.setAttribute('aria-expanded', String(open));
+        };
+
+        tagFilterButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setTagDropdownOpen(tagFilterDropdown.classList.contains('hidden'));
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!tagFilterButton.contains(e.target) && !tagFilterDropdown.contains(e.target)) {
+                setTagDropdownOpen(false);
+            }
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setTagDropdownOpen(false); });
+
+        // Restore filter/sort state from the URL on load, so shared links reproduce the view.
+        const restoreFromUrl = () => {
+            const params = new URLSearchParams(location.search);
+            const setSelect = (el, v) => { if ([...el.options].some(o => o.value === v)) el.value = v; };
+            if (params.has('q')) searchInput.value = params.get('q');
+            if (params.has('category')) setSelect(categoryFilter, params.get('category'));
+            if (params.has('difficulty')) setSelect(difficultyFilter, params.get('difficulty'));
+            if (params.has('shelf')) setSelect(shelfFilter, params.get('shelf'));
+            if (params.has('sort')) setSelect(sortSelect, params.get('sort'));
+            if (params.has('tags')) {
+                const wanted = new Set(params.get('tags').split(','));
+                tagFilterDropdown.querySelectorAll('input').forEach(cb => { cb.checked = wanted.has(cb.value); });
+            }
+        };
+        restoreFromUrl();
+
+        filterAndSortAndRender();
+    </script>
+
+</body>
+</html>
