@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+._*
+
+# Editor / OS cruft
+*.swp
+Thumbs.db
+
+# Duplicate-upload artifacts, e.g. "index (1).html" from a browser re-upload
+*([0-9]).html
